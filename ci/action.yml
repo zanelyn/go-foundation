@@ -1,0 +1,40 @@
+name: Set up Go Foundation
+description: Install Go, Task and the formatter version selected by the checkout
+inputs:
+  directory:
+    description: Project directory relative to the workflow workspace
+    required: false
+    default: "."
+runs:
+  using: composite
+  steps:
+    - name: Select the engineering toolchain
+      id: toolchain
+      working-directory: ${{ inputs.directory }}
+      shell: bash
+      run: |
+        manifest=go.mod
+        if [ -f engineering/go.mod ]; then manifest=engineering/go.mod; fi
+        printf 'manifest=%s\n' "$manifest" >> "$GITHUB_OUTPUT"
+    - name: Set up Go
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: ${{ inputs.directory }}/${{ steps.toolchain.outputs.manifest }}
+        cache-dependency-path: ${{ inputs.directory }}/**/go.sum
+    - name: Install Task
+      uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+      with:
+        version: '3.55.0'
+    - name: Read required golangci-lint version
+      working-directory: ${{ inputs.directory }}
+      id: formatter
+      shell: bash
+      run: |
+        version="$(GOFLAGS=" " GOWORK=off go -C engineering tool github.com/zanelyn/go-foundation/cmd/format version)"
+        printf 'version=v%s\n' "$version" >> "$GITHUB_OUTPUT"
+    - name: Install golangci-lint
+      uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+      with:
+        version: ${{ steps.formatter.outputs.version }}
+        install-only: true
+        skip-cache: true

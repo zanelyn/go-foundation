@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GOFLAGS: " "
+  GOWORK: "off"
+  GOTOOLCHAIN: local
+
+jobs:
+  check:
+    name: Quality gate and external module consumer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install engineering tools
+        uses: ./ci
+      - name: Run quality gate
+        run: task check
+      - name: Run race detector
+        run: task test:race
+      - name: Test an external module consumer
+        run: python3 acceptance/consumer.py --version v0.0.0-ci --artifacts "$RUNNER_TEMP/candidate"
+
+  windows-tools:
+    name: Native Windows tools
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install engineering tools
+        uses: ./ci
+      - name: Test native filesystem and Git behavior
+        run: go test -count=1 -v ./...
+      - name: Verify the shared Task entry points
+        run: task check:foundation fmt:check
+
+  macos-tools:
+    name: Native macOS tools
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install engineering tools
+        uses: ./ci
+      - name: Test native filesystem and Git behavior
+        run: go test -count=1 -v ./...
+      - name: Verify the shared Task entry points
+        run: task check:foundation fmt:check

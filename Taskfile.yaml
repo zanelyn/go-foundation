@@ -1,0 +1,55 @@
+version: "3"
+
+includes:
+  foundation:
+    taskfile: ./engineering/tasks.yaml
+    flatten: true
+
+tasks:
+  check:architecture:
+    desc: Check package boundaries, compiled dependencies and public Go types
+    vars: &no-cli-args
+      NO_CLI_ARGS: >-
+        {{- if or .CLI_ARGS_LIST .CLI_ARGS -}}
+        {{fail "This task takes no arguments. See docs/development/verification.md for scoped commands."}}
+        {{- end -}}
+    cmds:
+      - GOFLAGS=" " GOWORK=off go run ./engineering/architecture -root .
+
+  lint:
+    desc: Lint every package
+    vars: *no-cli-args
+    cmds:
+      - task: lint:version
+      - GOFLAGS=" " GOWORK=off golangci-lint run ./...
+
+  test:
+    desc: Test every package
+    vars: *no-cli-args
+    cmds:
+      - GOFLAGS=" " GOWORK=off go test -count=1 ./...
+
+  test:race:
+    desc: Test every package with the race detector
+    vars: *no-cli-args
+    cmds:
+      - GOFLAGS=" " GOWORK=off go test -race -count=1 ./...
+
+  build:
+    desc: Compile every package and link the commands
+    vars: *no-cli-args
+    cmds:
+      - GOFLAGS=" " GOWORK=off go build -o {{if eq OS "windows"}}NUL{{else}}/dev/null{{end}} ./...
+
+  check:
+    desc: Run the repository checks
+    vars: *no-cli-args
+    cmds:
+      - task: check:foundation
+      - task: fmt:check
+      - task: lint:config
+      - task: lint
+      - task: check:architecture
+      - GOFLAGS=" " GOWORK=off go mod tidy -diff
+      - task: test
+      - task: build

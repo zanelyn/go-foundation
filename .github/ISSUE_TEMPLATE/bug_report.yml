@@ -1,0 +1,29 @@
+name: Bug report
+description: Report unexpected behavior in a tool, shared file or package check
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Foundation version or revision
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the operating system and relevant Go, Git, Task and golangci-lint versions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include a minimal example and the commands you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
