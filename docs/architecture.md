@@ -37,7 +37,7 @@ Verify each release candidate from the repository root (set `version` to the tar
 
 ```sh
 export GOFLAGS=" " GOWORK=off
-version=v0.1.3
+version=v0.1.4
 task check
 task test:race
 python3 acceptance/consumer.py --version "$version"

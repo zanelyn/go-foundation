@@ -33,9 +33,9 @@ export GOFLAGS=" " GOWORK=off
 mkdir -p engineering
 go -C engineering mod init example.org/project/engineering
 go -C engineering get -tool \
-  github.com/zanelyn/go-foundation/cmd/format@v0.1.3 \
-  github.com/zanelyn/go-foundation/cmd/foundation@v0.1.3 \
-  github.com/zanelyn/go-foundation/cmd/hooks@v0.1.3
+  github.com/zanelyn/go-foundation/cmd/format@v0.1.4 \
+  github.com/zanelyn/go-foundation/cmd/foundation@v0.1.4 \
+  github.com/zanelyn/go-foundation/cmd/hooks@v0.1.4
 go -C engineering tool foundation init -root ..
 go -C engineering tool foundation check -root ..
 ```
@@ -72,7 +72,7 @@ task check:foundation
 
 ```sh
 export GOFLAGS=" " GOWORK=off
-version=v0.1.3
+version=v0.1.4
 go -C engineering get "github.com/zanelyn/go-foundation@${version}"
 go -C engineering tool foundation sync -root ..
 task check:foundation
@@ -89,6 +89,7 @@ task fmt:check
 - [格式化与验证说明](docs/development/verification.md)
 - [Git 与发布规范](docs/development/git.md)
 - [贡献指南](CONTRIBUTING.md)
+- [变更日志](CHANGELOG.md)
 
 本仓库的本地检查命令与协作流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 

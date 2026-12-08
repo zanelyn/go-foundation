@@ -33,9 +33,9 @@ export GOFLAGS=" " GOWORK=off
 mkdir -p engineering
 go -C engineering mod init example.org/project/engineering
 go -C engineering get -tool \
-  github.com/zanelyn/go-foundation/cmd/format@v0.1.3 \
-  github.com/zanelyn/go-foundation/cmd/foundation@v0.1.3 \
-  github.com/zanelyn/go-foundation/cmd/hooks@v0.1.3
+  github.com/zanelyn/go-foundation/cmd/format@v0.1.4 \
+  github.com/zanelyn/go-foundation/cmd/foundation@v0.1.4 \
+  github.com/zanelyn/go-foundation/cmd/hooks@v0.1.4
 go -C engineering tool foundation init -root ..
 go -C engineering tool foundation check -root ..
 ```
@@ -72,7 +72,7 @@ Set `version` to the target release and run from the project's Git root:
 
 ```sh
 export GOFLAGS=" " GOWORK=off
-version=v0.1.3
+version=v0.1.4
 go -C engineering get "github.com/zanelyn/go-foundation@${version}"
 go -C engineering tool foundation sync -root ..
 task check:foundation
@@ -89,6 +89,7 @@ task fmt:check
 - [Formatting and verification](docs/development/verification.md)
 - [Git and releases](docs/development/git.md)
 - [Contributing guide](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for local verification commands and pull request conventions.
 
